@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b45309"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="url(#sky)"/>
+  <!-- Storm cloud -->
+  <path d="M26 42a14 14 0 0 1 13-14 18 18 0 0 1 34-3 15 15 0 0 1 25 11 11 11 0 0 1-2 22H30a12 12 0 0 1-4-16z" fill="#334155"/>
+  <!-- Lightning bolt -->
+  <polygon points="88,44 76,66 85,66 74,88 97,59 87,59" fill="#facc15"/>
+  <!-- Rain streaks -->
+  <g stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" opacity="0.75">
+    <line x1="28" y1="62" x2="22" y2="76"/>
+    <line x1="42" y1="58" x2="36" y2="72"/>
+    <line x1="106" y1="58" x2="100" y2="72"/>
+  </g>
+  <!-- Cabin silhouette -->
+  <polygon points="24,84 64,54 104,84" fill="url(#roof)" stroke="#fde68a" stroke-width="2"/>
+  <rect x="34" y="84" width="60" height="30" rx="2" fill="#92400e" stroke="#78350f" stroke-width="2"/>
+  <!-- Warm glowing window & door -->
+  <rect x="57" y="92" width="14" height="22" rx="2" fill="#451a03"/>
+  <rect x="41" y="92" width="10" height="10" rx="1" fill="#fbbf24"/>
+  <rect x="77" y="92" width="10" height="10" rx="1" fill="#fbbf24"/>
+  <!-- Pine tree accent -->
+  <polygon points="18,114 26,88 34,114" fill="#15803d"/>
+  <polygon points="96,114 105,86 114,114" fill="#166534"/>
+</svg>

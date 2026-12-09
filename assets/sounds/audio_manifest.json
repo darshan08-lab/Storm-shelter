@@ -1,0 +1,18 @@
+{
+  "engine": "WebAudioProceduralSynthesizer",
+  "tracks": [
+    "forest_ambient",
+    "wind_gusts",
+    "heavy_rainfall",
+    "thunder_rumble",
+    "wood_chop",
+    "stone_mine",
+    "bush_rustle",
+    "water_splash",
+    "crafting_chime",
+    "structure_build",
+    "shelter_damage",
+    "victory_fanfare",
+    "defeat_sting"
+  ]
+}

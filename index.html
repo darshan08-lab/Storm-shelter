@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>STORM SHELTER — 2D Wilderness Survival</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- GAMEPLAY HUD -->
+    <div id="hud" class="hud hidden">
+      <!-- Top Bar: Stats + Storm Timer + Menu Buttons -->
+      <div class="hud-top">
+        <div class="stats-panel">
+          <div class="stat-row" title="Health">
+            <span class="stat-icon">❤️</span>
+            <span class="stat-label">HP</span>
+            <div class="bar-track"><div id="bar-health" class="bar-fill health" style="width:100%"></div></div>
+            <span id="val-health" class="stat-val">100</span>
+          </div>
+          <div class="stat-row" title="Hunger">
+            <span class="stat-icon">🍖</span>
+            <span class="stat-label">Food</span>
+            <div class="bar-track"><div id="bar-hunger" class="bar-fill hunger" style="width:95%"></div></div>
+            <span id="val-hunger" class="stat-val">95</span>
+          </div>
+          <div class="stat-row" title="Thirst">
+            <span class="stat-icon">💧</span>
+            <span class="stat-label">Water</span>
+            <div class="bar-track"><div id="bar-thirst" class="bar-fill thirst" style="width:95%"></div></div>
+            <span id="val-thirst" class="stat-val">95</span>
+          </div>
+          <div class="stat-row" title="Energy">
+            <span class="stat-icon">🔋</span>
+            <span class="stat-label">Energy</span>
+            <div class="bar-track"><div id="bar-energy" class="bar-fill energy" style="width:100%"></div></div>
+            <span id="val-energy" class="stat-val">100</span>
+          </div>
+          <div class="stat-row" title="Stamina">
+            <span class="stat-icon">⚡</span>
+            <span class="stat-label">Stam</span>
+            <div class="bar-track"><div id="bar-stamina" class="bar-fill stamina" style="width:100%"></div></div>
+            <span id="val-stamina" class="stat-val">100</span>
+          </div>
+        </div>
+
+        <div class="storm-panel">
+          <div id="storm-timer-badge" class="storm-timer-badge">
+            <span id="storm-phase-tag" class="phase-tag">PREP</span>
+            <span id="storm-countdown" class="countdown-text">02:15</span>
+          </div>
+          <div class="weather-meta">
+            <span id="weather-label">Sunny &amp; Calm</span>
+            <span id="wind-label">Wind: NE</span>
+          </div>
+          <div id="shelter-status-pill" class="shelter-pill exposed">Exposed</div>
+        </div>
+
+        <div class="hud-top-actions">
+          <button id="btn-hud-craft" class="hud-btn" title="Crafting (C)">🔨 <span>Craft</span></button>
+          <button id="btn-hud-build" class="hud-btn" title="Build Shelter (B)">🏠 <span>Build</span></button>
+          <button id="btn-hud-inventory" class="hud-btn" title="Inventory (I)">🎒 <span>Bag</span></button>
+          <button id="btn-hud-pause" class="hud-btn icon-only" title="Pause (Esc)">⏸</button>
+        </div>
+      </div>
+
+      <!-- Toast / Status Banner -->
+      <div id="toast-container" class="toast-container"></div>
+
+      <!-- Quick Consumables & Resource Strip -->
+      <div id="hud-bottom-strip" class="hud-bottom-strip">
+        <div id="resource-strip" class="resource-strip"></div>
+        <div class="quick-use-strip">
+          <button id="btn-quick-eat" class="quick-btn" title="Eat Berries / Meal">🫐 <span id="quick-food-count">0</span></button>
+          <button id="btn-quick-drink" class="quick-btn" title="Drink Clean Water">🥤 <span id="quick-water-count">0</span></button>
+        </div>
+      </div>
+
+      <!-- BUILDING MODE PANEL -->
+      <div id="build-panel" class="build-panel hidden">
+        <div class="build-panel-header">
+          <span class="build-title">Shelter Construction</span>
+          <div class="build-controls-row">
+            <button id="btn-build-rotate" class="ctrl-chip">↻ Rotate (R)</button>
+            <button id="btn-build-confirm" class="ctrl-chip primary">✓ Place (Space)</button>
+            <button id="btn-build-cancel" class="ctrl-chip danger">✕ Cancel (Esc)</button>
+          </div>
+        </div>
+        <div id="build-palette" class="build-palette"></div>
+      </div>
+
+      <!-- MOBILE TOUCH CONTROLS -->
+      <div id="mobile-controls" class="mobile-controls hidden">
+        <div id="joystick-zone" class="joystick-zone">
+          <div id="joystick-base" class="joystick-base">
+            <div id="joystick-knob" class="joystick-knob"></div>
+          </div>
+        </div>
+
+        <div class="mobile-action-pad">
+          <div class="mobile-row-top">
+            <button id="m-btn-inv" class="m-btn small">🎒<span>Bag</span></button>
+            <button id="m-btn-craft" class="m-btn small">🔨<span>Craft</span></button>
+            <button id="m-btn-build" class="m-btn small">🏠<span>Build</span></button>
+          </div>
+          <div class="mobile-row-main">
+            <button id="m-btn-run" class="m-btn med">🏃<span>Run</span></button>
+            <button id="m-btn-gather" class="m-btn med">🪓<span>Gather</span></button>
+            <button id="m-btn-interact" class="m-btn large">⚡<span>Action</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN MENU -->
+    <div id="screen-menu" class="overlay-screen">
+      <div class="menu-card">
+        <img src="assets/images/logo.svg" alt="Storm Shelter Logo" class="menu-logo">
+        <h1 class="game-title">STORM SHELTER</h1>
+        <p class="game-subtitle">Gather. Craft. Fortify. Survive the Tempest.</p>
+        <div class="difficulty-badge-row">
+          Difficulty: <span id="menu-diff-badge" class="diff-pill hard">HARD</span>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-menu-play" class="btn primary large">New Survival</button>
+          <button id="btn-menu-continue" class="btn accent hidden">Continue Saved Game</button>
+          <button id="btn-menu-howto" class="btn">How to Play</button>
+          <button id="btn-menu-settings" class="btn">Settings</button>
+          <button id="btn-menu-sound" class="btn">Sound: ON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CRAFTING MODAL -->
+    <div id="screen-crafting" class="overlay-screen modal hidden">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <div>
+            <h2>Crafting Workbench</h2>
+            <p id="craft-campfire-status" class="sub-status">Walk near a Campfire to purify water or cook food.</p>
+          </div>
+          <button id="btn-close-crafting" class="btn-close">✕</button>
+        </div>
+        <div id="craft-categories" class="tab-row"></div>
+        <div id="craft-feedback" class="feedback-line"></div>
+        <div id="craft-list" class="craft-grid"></div>
+      </div>
+    </div>
+
+    <!-- INVENTORY MODAL -->
+    <div id="screen-inventory" class="overlay-screen modal hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>Survivor Pack</h2>
+          <button id="btn-close-inventory" class="btn-close">✕</button>
+        </div>
+        <div id="inventory-grid" class="inventory-grid"></div>
+      </div>
+    </div>
+
+    <!-- PAUSE SCREEN -->
+    <div id="screen-pause" class="overlay-screen modal hidden">
+      <div class="modal-card compact">
+        <h2>Game Paused</h2>
+        <div class="menu-buttons">
+          <button id="btn-pause-resume" class="btn primary">Resume</button>
+          <button id="btn-pause-save" class="btn accent">Save Progress</button>
+          <button id="btn-pause-settings" class="btn">Settings</button>
+          <button id="btn-pause-restart" class="btn">Restart Survival</button>
+          <button id="btn-pause-menu" class="btn danger">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div id="screen-settings" class="overlay-screen modal hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>Settings</h2>
+          <button id="btn-close-settings" class="btn-close">✕</button>
+        </div>
+        <div class="settings-body">
+          <div class="setting-group">
+            <label>Difficulty Mode</label>
+            <div class="diff-selector">
+              <button class="diff-opt" data-diff="easy">Easy</button>
+              <button class="diff-opt" data-diff="normal">Normal</button>
+              <button class="diff-opt active" data-diff="hard">Hard (Default)</button>
+            </div>
+            <p id="diff-desc" class="setting-hint"></p>
+          </div>
+
+          <div class="setting-group">
+            <label for="slider-prep-time">Storm Countdown Timer: <strong id="lbl-prep-time">Difficulty Default</strong></label>
+            <input id="slider-prep-time" type="range" min="0" max="360" step="15" value="0">
+            <p class="setting-hint">Slide to 0 for Difficulty Default, or set 60s–360s custom preparation time.</p>
+          </div>
+
+          <div class="setting-row-toggle">
+            <span>Sound Effects &amp; Storm Audio</span>
+            <button id="btn-setting-sound" class="btn small">ON</button>
+          </div>
+
+          <div class="setting-row-toggle">
+            <span>High Rain &amp; Leaf Particles</span>
+            <button id="btn-setting-particles" class="btn small">ON</button>
+          </div>
+
+          <div class="setting-row-toggle">
+            <span>On-Screen Touch Controls</span>
+            <button id="btn-setting-touch" class="btn small">AUTO</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY SCREEN -->
+    <div id="screen-howto" class="overlay-screen modal hidden">
+      <div class="modal-card wide">
+        <div class="modal-header">
+          <h2>Wilderness Survival Guide</h2>
+          <button id="btn-close-howto" class="btn-close">✕</button>
+        </div>
+        <div class="howto-grid">
+          <div class="howto-box">
+            <h3>1. Gather &amp; Craft</h3>
+            <p>Chop <strong>Trees</strong> for Wood, mine <strong>Rocks</strong> for Stone, harvest <strong>Bushes</strong> for Leaves, Plant Fiber &amp; Berries, and loot <strong>Abandoned Crates</strong>. Craft a <strong>Wooden Axe</strong> &amp; <strong>Stone Hammer</strong> early to speed up gathering.</p>
+          </div>
+          <div class="howto-box">
+            <h3>2. Build on Dry High Ground</h3>
+            <p>Avoid low muddy areas near ponds—they flood! Place <strong>Wooden Floors</strong>, surround them with <strong>Walls</strong> + a <strong>Door</strong>, cover with <strong>Roof Panels</strong>, and add <strong>Reinforcements</strong> + a <strong>Campfire</strong>.</p>
+          </div>
+          <div class="howto-box">
+            <h3>3. Survive the Tempest</h3>
+            <p>When the countdown hits zero, stay inside! Monitor structure durability and press <strong>E / Action</strong> near damaged walls or roofs to repair them with Wood, Leaves, or Repair Kits. Dodge falling-tree warnings!</p>
+          </div>
+          <div class="howto-box">
+            <h3>4. Controls</h3>
+            <p><strong>Desktop:</strong> WASD/Arrows Move, Shift Run, E/Space Gather &amp; Repair, B Build, C Craft, I Inventory, R Rotate, Esc Pause.<br><strong>Mobile:</strong> Left Virtual Joystick to move; right buttons to Gather, Action/Repair, Run, Craft &amp; Build.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="screen-gameover" class="overlay-screen modal hidden">
+      <div class="modal-card compact outcome-card defeat">
+        <h2>SURVIVAL FAILED</h2>
+        <p id="gameover-cause" class="outcome-cause">Cause: Storm Exposure</p>
+        <div id="gameover-stats" class="outcome-stats"></div>
+        <div class="menu-buttons">
+          <button id="btn-over-retry" class="btn primary">Retry</button>
+          <button id="btn-over-menu" class="btn">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY SCREEN -->
+    <div id="screen-victory" class="overlay-screen modal hidden">
+      <div class="modal-card compact outcome-card victory">
+        <h2>STORM SURVIVED!</h2>
+        <p class="outcome-subtitle">Dawn breaks over the wilderness. Your shelter held fast.</p>
+        <div id="victory-stats" class="outcome-stats"></div>
+        <div class="menu-buttons">
+          <button id="btn-vic-restart" class="btn primary">Play Again</button>
+          <button id="btn-vic-menu" class="btn">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modular Systems -->
+  <script src="js/config.js" defer></script>
+  <script src="js/world.js" defer></script>
+  <script src="js/inventory.js" defer></script>
+  <script src="js/crafting.js" defer></script>
+  <script src="js/building.js" defer></script>
+  <script src="js/player.js" defer></script>
+  <script src="js/survival.js" defer></script>
+  <script src="js/weather.js" defer></script>
+  <script src="js/stormPhysics.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/save.js" defer></script>
+  <script src="js/renderer.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
